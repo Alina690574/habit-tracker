@@ -2,7 +2,6 @@
 import { supabase } from './supabase'
 import type { Habit, HabitLog } from '../types/habit'
 
-// Get logged-in user's ID
 async function getCurrentUserId(): Promise<string> {
     const { data, error } = await supabase.auth.getUser()
 
@@ -13,7 +12,7 @@ async function getCurrentUserId(): Promise<string> {
     return data.user.id
 }
 
-// 1. Get all habits
+
 export async function getHabits(): Promise<Habit[]> {
     const userId = await getCurrentUserId()
 
@@ -28,7 +27,7 @@ export async function getHabits(): Promise<Habit[]> {
     return data as Habit[]
 }
 
-// 2. Add a new habit
+
 export async function addHabit(name: string): Promise<Habit> {
     const userId = await getCurrentUserId()
 
@@ -46,7 +45,7 @@ export async function addHabit(name: string): Promise<Habit> {
     return data as Habit
 }
 
-// 3. Update an existing habit
+
 export async function updateHabit(
     id: string,
     name: string
@@ -63,7 +62,7 @@ export async function updateHabit(
     return data as Habit
 }
 
-// 4. Delete a habit
+
 export async function deleteHabit(id: string): Promise<void> {
     const { error } = await supabase
         .from('habits')
@@ -73,7 +72,7 @@ export async function deleteHabit(id: string): Promise<void> {
     if (error) throw error
 }
 
-// 5. Get habit logs
+
 export async function getHabitLogs(): Promise<HabitLog[]> {
     const userId = await getCurrentUserId()
 
@@ -88,7 +87,7 @@ export async function getHabitLogs(): Promise<HabitLog[]> {
     return data as HabitLog[]
 }
 
-// 6. Add a habit completion log
+
 export async function addHabitLog(
     habitId: string,
     completedDate: string,
@@ -113,35 +112,35 @@ export async function addHabitLog(
 }
 
 export async function toggleHabitCompletion(
-  habitId: string,
-  completed: boolean
+    habitId: string,
+    completed: boolean
 ): Promise<HabitLog> {
-  const userId = await getCurrentUserId()
+    const userId = await getCurrentUserId()
 
-  
-  const today = [
-    new Date().getFullYear(),
-    String(new Date().getMonth() + 1).padStart(2, '0'),
-    String(new Date().getDate()).padStart(2, '0')
-  ].join('-')
 
-  const { data, error } = await supabase
-    .from('habit_logs')
-    .upsert(
-      {
-        habit_id: habitId,
-        user_id: userId,
-        completed_date: today,
-        completed
-      },
-      {
-        onConflict: 'habit_id,completed_date'
-      }
-    )
-    .select()
-    .single()
+    const today = [
+        new Date().getFullYear(),
+        String(new Date().getMonth() + 1).padStart(2, '0'),
+        String(new Date().getDate()).padStart(2, '0')
+    ].join('-')
 
-  if (error) throw error
+    const { data, error } = await supabase
+        .from('habit_logs')
+        .upsert(
+            {
+                habit_id: habitId,
+                user_id: userId,
+                completed_date: today,
+                completed
+            },
+            {
+                onConflict: 'habit_id,completed_date'
+            }
+        )
+        .select()
+        .single()
 
-  return data as HabitLog
+    if (error) throw error
+
+    return data as HabitLog
 }
